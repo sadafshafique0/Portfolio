@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sadaf Shafique — Full Stack Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:        #050505;
+            --bg2:       #0a0a0a;
+            --surface:   #0f0f0f;
+            --border:    #1c1c1c;
+            --text:      #e8e8f0;
+            --muted:     #606070;
+            --sub-text:  #9898b0;
+            --accent:    #dfff00;
+            --accent-bg: rgba(223,255,0,0.06);
+            --red:       #ff3d6b;
+            --display:   'Syne', sans-serif;
+            --mono:      'JetBrains Mono', monospace;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ── CURSOR ─────────────────────────────────── */
+        .cursor {
+            position: fixed; width: 8px; height: 8px;
+            background: var(--accent); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%,-50%);
+            transition: transform 0.08s ease;
+        }
+        .cursor-ring {
+            position: fixed; width: 30px; height: 30px;
+            border: 1px solid rgba(212,255,0,0.35); border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            transform: translate(-50%,-50%);
+            transition: width 0.25s, height 0.25s, border-color 0.25s;
+        }
+        .cursor-ring.expanded { width: 52px; height: 52px; border-color: rgba(212,255,0,0.7); }
+        @media (hover: none) { body { cursor: auto; } .cursor,.cursor-ring { display: none; } }
+
+        /* ── SCROLLBAR ───────────────────────────────── */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+        /* ── NOISE TEXTURE ───────────────────────────── */
+        body::after {
+            content: ''; position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.15; pointer-events: none; z-index: 9990;
+        }
+
+        /* ── NAV ─────────────────────────────────────── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+            padding: 22px 48px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: background 0.4s, border-color 0.4s;
+            border-bottom: 1px solid transparent;
+        }
+        nav.scrolled {
+            background: rgba(5,5,5,0.88);
+            backdrop-filter: blur(16px);
+            border-color: var(--border);
+        }
+        .nav-logo {
+            font-family: var(--display); font-size: 12px; font-weight: 700;
+            letter-spacing: 0.06em; color: var(--accent);
+        }
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a {
+            text-decoration: none; color: var(--muted);
+            font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* ── HERO ────────────────────────────────────── */
+        #hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: flex-end; padding: 0 48px 88px;
+            position: relative; overflow: hidden;
+        }
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(212,255,0,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212,255,0,0.03) 1px, transparent 1px);
+            background-size: 64px 64px;
+            pointer-events: none;
+        }
+        .hero-grid::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(212,255,0,0.04) 0%, transparent 70%);
+        }
+        .hero-status {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 36px;
+            opacity: 0; animation: fadeUp 0.9s ease 0.1s forwards;
+        }
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+            flex-shrink: 0;
+            animation: statusPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes statusPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(223,255,0,0.6), 0 0 6px rgba(223,255,0,0.4); }
+            50%  { box-shadow: 0 0 0 7px rgba(223,255,0,0), 0 0 12px rgba(223,255,0,0.15); }
+            100% { box-shadow: 0 0 0 0 rgba(223,255,0,0.6), 0 0 6px rgba(223,255,0,0.4); }
+        }
+        .hero-name {
+            font-family: var(--display);
+            font-size: clamp(64px, 10.5vw, 148px);
+            font-weight: 900; line-height: 0.88; letter-spacing: -0.03em;
+            color: var(--text); margin-bottom: 28px;
+            opacity: 0; animation: fadeUp 0.9s ease 0.3s forwards;
+        }
+        .hero-name .line-accent { color: var(--accent); display: block; }
+        .hero-sub {
+            font-size: 13px; color: var(--sub-text); max-width: 430px;
+            margin-bottom: 48px; line-height: 1.9;
+            opacity: 0; animation: fadeUp 0.9s ease 0.5s forwards;
+        }
+        .hero-sub strong { color: var(--text); font-weight: 400; }
+        .hero-sub .sub-bright { color: #b8b8cc; }
+        .type-cursor {
+            display: inline-block; width: 2px; height: 14px;
+            background: var(--accent); margin-left: 2px;
+            vertical-align: middle; animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+        .hero-ctas {
+            display: flex; gap: 14px; align-items: center;
+            opacity: 0; animation: fadeUp 0.9s ease 0.7s forwards;
+        }
+        .hero-scroll {
+            position: absolute; right: 48px; bottom: 88px;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            opacity: 0; animation: fadeIn 1s ease 1.2s forwards;
+        }
+        .hero-scroll span {
+            font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--muted); writing-mode: vertical-rl;
+        }
+        .scroll-bar {
+            width: 1px; height: 56px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            animation: scrollAnim 2.2s ease-in-out infinite;
+        }
+        @keyframes scrollAnim {
+            0%   { transform: scaleY(0); transform-origin: top; }
+            45%  { transform: scaleY(1); transform-origin: top; }
+            55%  { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+        .hero-meta {
+            position: absolute; top: 100px; right: 48px;
+            font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+            opacity: 0; animation: fadeIn 0.9s ease 0.9s forwards;
+            text-align: right; line-height: 1.8;
+        }
+
+        /* ── BUTTONS ─────────────────────────────────── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 28px; font-family: var(--mono);
+            font-size: 10px; font-weight: 500;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            text-decoration: none; border: 1px solid;
+            cursor: none; transition: all 0.25s; position: relative; overflow: hidden;
+        }
+        .btn-primary {
+            background: var(--accent); border-color: var(--accent); color: var(--bg);
+        }
+        .btn-primary:hover { background: var(--text); border-color: var(--text); }
+        .btn-ghost {
+            background: transparent; border-color: var(--border); color: var(--muted);
+        }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ── SECTION SHELL ───────────────────────────── */
+        section { padding: 120px 48px; }
+        .section-label {
+            font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-label::before {
+            content: ''; display: block; width: 22px; height: 1px; background: var(--accent);
+        }
+        .section-title {
+            font-family: var(--display);
+            font-size: clamp(38px, 5.5vw, 76px);
+            font-weight: 700; line-height: 0.95; letter-spacing: -0.025em;
+            margin-bottom: 64px;
+        }
+
+        /* ── REVEAL ──────────────────────────────────── */
+        .reveal {
+            opacity: 0; transform: translateY(32px);
+            transition: opacity 0.75s ease, transform 0.75s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── ABOUT ───────────────────────────────────── */
+        #about { border-top: 1px solid var(--border); }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+        .about-stats {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+            background: var(--border); border: 1px solid var(--border);
+            margin-bottom: 44px;
+        }
+        .stat-item {
+            background: var(--bg); padding: 28px 22px; transition: background 0.2s;
+        }
+        .stat-item:hover { background: var(--bg2); }
+        .stat-num {
+            font-family: var(--display); font-size: 40px; font-weight: 700;
+            color: var(--text); line-height: 1; margin-bottom: 6px;
+        }
+        .stat-num.is-accent { color: var(--accent); }
+        .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+        .about-text p { color: var(--muted); font-size: 13px; line-height: 1.9; margin-bottom: 18px; }
+        .about-text strong { color: var(--text); font-weight: 400; }
+        .about-quote {
+            border-left: 2px solid var(--accent); padding-left: 18px;
+            margin: 28px 0; font-style: italic; color: var(--text);
+            font-size: 14px; line-height: 1.7;
+        }
+        .about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+        .chip {
+            padding: 5px 12px; border: 1px solid var(--border);
+            font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--muted); transition: all 0.2s;
+        }
+        .chip:hover { border-color: var(--accent); color: var(--accent); }
+        .about-photo {
+            width: 100%; aspect-ratio: 3/4; background: var(--surface);
+            border: 1px solid var(--border); position: relative; overflow: hidden;
+        }
+        .about-photo::after {
+            content: ''; position: absolute; top: 14px; left: 14px;
+            right: -14px; bottom: -14px; border: 1px solid var(--border); z-index: -1;
+        }
+        .photo-inner {
+            width: 100%; height: 100%; display: flex;
+            align-items: center; justify-content: center;
+            font-family: var(--display); font-size: 88px; font-weight: 900;
+            color: var(--border); letter-spacing: -0.04em;
+        }
+
+        /* ── SKILLS ──────────────────────────────────── */
+        #skills { border-top: 1px solid var(--border); padding-bottom: 80px; }
+        .marquee-wrap {
+            overflow: hidden; margin: 0 -48px; margin-bottom: 72px;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .marquee-track { display: flex; animation: marquee 22s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
+        .marquee-half { display: flex; flex-shrink: 0; }
+        .mq-item {
+            padding: 18px 36px; font-family: var(--display);
+            font-size: 10px; font-weight: 400; letter-spacing: 0.18em;
+            color: var(--muted); border-right: 1px solid var(--border);
+            white-space: nowrap; transition: color 0.2s, background 0.2s;
+        }
+        .mq-item:hover { color: var(--accent); background: var(--accent-bg); }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .skills-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1px; background: var(--border); border: 1px solid var(--border);
+        }
+        .skill-col {
+            background: var(--bg2); padding: 32px 24px;
+            border: 1px solid var(--border);
+        }
+        .skill-col-title {
+            font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 18px;
+        }
+        .skill-list { list-style: none; }
+        .skill-list li {
+            padding: 9px 0; border-bottom: 1px solid var(--border);
+            font-size: 12px; color: var(--muted);
+            display: flex; align-items: center; justify-content: space-between;
+            transition: color 0.2s;
+        }
+        .skill-list li:last-child { border-bottom: none; }
+        .skill-list li:hover { color: var(--text); }
+        .dots { display: flex; gap: 3px; }
+        .dot {
+            width: 4px; height: 4px; border-radius: 50%;
+            border: 1px solid var(--border);
+        }
+        .dot.on { background: var(--accent); border-color: var(--accent); }
+
+        /* ── PROJECTS ────────────────────────────────── */
+        #projects { border-top: 1px solid var(--border); }
+        .projects-head {
+            display: flex; align-items: flex-end;
+            justify-content: space-between; margin-bottom: 56px;
+        }
+        .projects-bg-num {
+            font-family: var(--display); font-size: clamp(80px, 11vw, 140px);
+            font-weight: 900; color: var(--border); line-height: 1; letter-spacing: -0.05em;
+        }
+        .project-list { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+        .project-row {
+            background: var(--bg); padding: 44px 48px;
+            display: grid; grid-template-columns: 72px 1fr 120px;
+            gap: 36px; align-items: start;
+            cursor: none; position: relative; overflow: hidden;
+            transition: background 0.3s;
+        }
+        .project-row::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            height: 2px; width: 0; background: var(--accent);
+            transition: width 0.45s ease;
+        }
+        .project-row:hover { background: var(--bg2); }
+        .project-row:hover::after { width: 100%; }
+        .proj-num {
+            font-family: var(--display); font-size: 11px; font-weight: 700;
+            color: var(--border); letter-spacing: 0.08em; padding-top: 5px;
+            transition: color 0.2s;
+        }
+        .project-row:hover .proj-num { color: var(--muted); }
+        .proj-title {
+            font-family: var(--display);
+            font-size: clamp(18px, 2.4vw, 30px);
+            font-weight: 700; letter-spacing: -0.02em;
+            margin-bottom: 10px; transition: color 0.2s;
+        }
+        .project-row:hover .proj-title { color: var(--accent); }
+        .proj-desc {
+            font-size: 12px; color: var(--muted); max-width: 560px;
+            line-height: 1.85; margin-bottom: 16px;
+        }
+        .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .proj-tag {
+            padding: 3px 9px; background: var(--surface);
+            border: 1px solid var(--border); font-size: 9px;
+            letter-spacing: 0.1em; color: var(--muted);
+        }
+        .proj-links { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+        .proj-link {
+            text-decoration: none; color: var(--muted); font-size: 10px;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            display: flex; align-items: center; gap: 6px; transition: color 0.2s;
+        }
+        .proj-link:hover { color: var(--accent); }
+        .proj-link svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+        /* ── CONTACT ─────────────────────────────────── */
+        #contact { border-top: 1px solid var(--border); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+        .contact-big {
+            font-family: var(--display);
+            font-size: clamp(32px, 4.5vw, 58px);
+            font-weight: 700; line-height: 1; letter-spacing: -0.025em;
+            margin-bottom: 28px;
+        }
+        .contact-big .hi { color: var(--accent); }
+        .contact-sub {
+            font-size: 12px; color: var(--muted); line-height: 1.9;
+            margin-bottom: 44px; max-width: 380px;
+        }
+        .contact-lines { display: flex; flex-direction: column; }
+        .c-line {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 0; border-bottom: 1px solid var(--border);
+            text-decoration: none; transition: all 0.2s;
+        }
+        .c-line:first-child { border-top: 1px solid var(--border); }
+        .c-line-left {}
+        .c-line-key {
+            font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 3px; transition: color 0.2s;
+        }
+        .c-line-val { font-size: 13px; color: var(--text); transition: color 0.2s; }
+        .c-arrow { color: var(--muted); transition: transform 0.2s, color 0.2s; font-size: 18px; }
+        .c-line:hover .c-line-key,
+        .c-line:hover .c-line-val { color: var(--accent); }
+        .c-line:hover .c-arrow { transform: translateX(5px); color: var(--accent); }
+        .form-field { margin-bottom: 18px; }
+        .form-lbl {
+            display: block; font-size: 9px; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+        }
+        .form-ctrl {
+            width: 100%; background: var(--surface); border: 1px solid var(--border);
+            color: var(--text); font-family: var(--mono); font-size: 13px;
+            padding: 13px 16px; outline: none; transition: border-color 0.2s; resize: none;
+        }
+        .form-ctrl:focus { border-color: var(--accent); }
+        .form-ctrl::placeholder { color: var(--muted); opacity: 0.5; }
+        textarea.form-ctrl { height: 110px; }
+
+        /* ── FOOTER ──────────────────────────────────── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 28px 48px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .footer-note { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+        .footer-top {
+            text-decoration: none; font-size: 11px; color: var(--muted);
+            letter-spacing: 0.1em; text-transform: uppercase;
+            transition: color 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        .footer-top:hover { color: var(--accent); }
+
+        /* ── KEYFRAMES ───────────────────────────────── */
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        /* ── RESPONSIVE ──────────────────────────────── */
+        @media (max-width: 1024px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .about-photo { display: none; }
+            .skills-grid { grid-template-columns: repeat(2, 1fr); }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            section { padding: 80px 24px; }
+            nav { padding: 18px 24px; }
+            #hero { padding: 0 24px 72px; }
+            .nav-links { display: none; }
+            .hero-scroll, .hero-meta { display: none; }
+            .project-row { grid-template-columns: 1fr; padding: 32px 24px; }
+            .proj-num { display: none; }
+            .proj-links { flex-direction: row; }
+            .skills-grid { grid-template-columns: 1fr; }
+            .marquee-wrap { margin: 0 -24px; margin-bottom: 56px; }
+            footer { flex-direction: column; gap: 16px; padding: 24px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="cur-ring"></div>
+
+<!-- ── NAV ─────────────────────────────────────────── -->
+<nav id="nav">
+    <div class="nav-logo">SS_</div>
+    <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────── -->
+<section id="hero">
+    <div class="hero-grid"></div>
+
+    <div class="hero-status">
+        <span class="status-dot"></span>
+        Available for new projects &mdash; San Francisco, CA
+    </div>
+
+    <h1 class="hero-name">
+        Sadaf
+        <span class="line-accent">Shafique.</span>
+    </h1>
+
+    <p class="hero-sub">
+        Full Stack Engineer crafting <strong>scalable systems</strong> and<br>
+        <strong>intuitive interfaces</strong> — <span class="sub-bright">database to deployment.</span>
+        <span class="type-cursor"></span>
+    </p>
+
+    <div class="hero-ctas">
+        <a href="#projects" class="btn btn-primary">View Work</a>
+        <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+
+    <div class="hero-meta">
+        Version 3.2<br>
+        © 2026
+    </div>
+
+    <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-bar"></div>
+    </div>
+</section>
+
+<!-- ── ABOUT ────────────────────────────────────────── -->
+<section id="about">
+    <div class="reveal">
+        <div class="section-label">01 — About</div>
+        <h2 class="section-title">Architect<br>by trade.</h2>
+    </div>
+
+    <div class="about-grid">
+        <div>
+            <div class="about-stats reveal">
+                <div class="stat-item">
+                    <div class="stat-num">7+</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">40+</div>
+                    <div class="stat-label">Projects Shipped</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num is-accent">12</div>
+                    <div class="stat-label">OSS Libraries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num is-accent">3M+</div>
+                    <div class="stat-label">Users Reached</div>
+                </div>
+            </div>
+
+            <div class="about-text reveal">
+                <p>I'm a <strong>full stack engineer</strong> obsessed with building things that scale. My work lives at the intersection of <strong>systems thinking and product intuition</strong> — I care as much about the elegance of a database schema as the feel of a button click.</p>
+                <blockquote class="about-quote">
+                    "The best infrastructure is the kind that makes you forget it's there."
+                </blockquote>
+                <p>Focused on <strong>distributed systems, real-time architectures,</strong> and developer tooling. Previously at Stripe and Vercel. Co-founded two startups — one acquired, one profitable.</p>
+                <div class="about-tags">
+                    <span class="chip">Systems Design</span>
+                    <span class="chip">API Architecture</span>
+                    <span class="chip">Performance</span>
+                    <span class="chip">Tech Lead</span>
+                    <span class="chip">Open Source</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-photo reveal">
+            <div class="photo-inner">SS</div>
+        </div>
+    </div>
+</section>
+
+<!-- ── SKILLS ───────────────────────────────────────── -->
+<section id="skills">
+    <div class="reveal">
+        <div class="section-label">02 — Skills</div>
+        <h2 class="section-title">The stack.</h2>
+    </div>
+
+    <div class="marquee-wrap">
+        <div class="marquee-track">
+            <div class="marquee-half">
+                <span class="mq-item">React</span><span class="mq-item">TypeScript</span>
+                <span class="mq-item">Node.js</span><span class="mq-item">PostgreSQL</span>
+                <span class="mq-item">Redis</span><span class="mq-item">Docker</span>
+                <span class="mq-item">Kubernetes</span><span class="mq-item">AWS</span>
+                <span class="mq-item">GraphQL</span><span class="mq-item">Rust</span>
+                <span class="mq-item">Python</span><span class="mq-item">Next.js</span>
+                <span class="mq-item">Go</span><span class="mq-item">Terraform</span>
+                <span class="mq-item">Kafka</span><span class="mq-item">gRPC</span>
+            </div>
+            <div class="marquee-half" aria-hidden="true">
+                <span class="mq-item">React</span><span class="mq-item">TypeScript</span>
+                <span class="mq-item">Node.js</span><span class="mq-item">PostgreSQL</span>
+                <span class="mq-item">Redis</span><span class="mq-item">Docker</span>
+                <span class="mq-item">Kubernetes</span><span class="mq-item">AWS</span>
+                <span class="mq-item">GraphQL</span><span class="mq-item">Rust</span>
+                <span class="mq-item">Python</span><span class="mq-item">Next.js</span>
+                <span class="mq-item">Go</span><span class="mq-item">Terraform</span>
+                <span class="mq-item">Kafka</span><span class="mq-item">gRPC</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="skills-grid reveal">
+        <div class="skill-col">
+            <div class="skill-col-title">Frontend</div>
+            <ul class="skill-list">
+                <li>React / Next.js   <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div></li>
+                <li>TypeScript        <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div></li>
+                <li>CSS / Tailwind    <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>WebGL / Three.js  <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+                <li>Vue / Svelte      <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+            </ul>
+        </div>
+        <div class="skill-col">
+            <div class="skill-col-title">Backend</div>
+            <ul class="skill-list">
+                <li>Node.js / Bun     <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div></li>
+                <li>Go                <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>Python / FastAPI  <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>Rust              <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+                <li>GraphQL / gRPC    <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+            </ul>
+        </div>
+        <div class="skill-col">
+            <div class="skill-col-title">Data</div>
+            <ul class="skill-list">
+                <li>PostgreSQL        <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div></li>
+                <li>Redis             <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>Kafka             <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>ClickHouse        <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+                <li>MongoDB           <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+            </ul>
+        </div>
+        <div class="skill-col">
+            <div class="skill-col-title">Infrastructure</div>
+            <ul class="skill-list">
+                <li>AWS / GCP         <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>Docker / K8s      <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>Terraform         <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span></div></li>
+                <li>CI/CD             <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div></li>
+                <li>Observability     <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ── PROJECTS ─────────────────────────────────────── -->
+<section id="projects">
+    <div class="projects-head reveal">
+        <div>
+            <div class="section-label">03 — Projects</div>
+            <h2 class="section-title">Selected<br>Work.</h2>
+        </div>
+        <div class="projects-bg-num">04</div>
+    </div>
+
+    <div class="project-list">
+
+        <div class="project-row reveal">
+            <div class="proj-num">01</div>
+            <div>
+                <h3 class="proj-title">NexaDB</h3>
+                <p class="proj-desc">A distributed, embedded database written in Rust with ACID compliance and a zero-copy query engine. Benchmarks at 2.3× faster reads than SQLite for write-heavy workloads. Used by 800+ developers in production.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Rust</span>
+                    <span class="proj-tag">B-Tree</span>
+                    <span class="proj-tag">MVCC</span>
+                    <span class="proj-tag">WAL</span>
+                    <span class="proj-tag">Open Source</span>
+                </div>
+            </div>
+            <div class="proj-links">
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    GitHub
+                </a>
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Docs
+                </a>
+            </div>
+        </div>
+
+        <div class="project-row reveal">
+            <div class="proj-num">02</div>
+            <div>
+                <h3 class="proj-title">Orbital</h3>
+                <p class="proj-desc">Real-time multiplayer collaboration platform with CRDTs for conflict-free state merging. Supports 10,000+ concurrent users per cluster at sub-50ms latency. Powers 15 enterprise clients globally.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Go</span>
+                    <span class="proj-tag">WebSockets</span>
+                    <span class="proj-tag">CRDTs</span>
+                    <span class="proj-tag">React</span>
+                    <span class="proj-tag">Kubernetes</span>
+                </div>
+            </div>
+            <div class="proj-links">
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    GitHub
+                </a>
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Demo
+                </a>
+            </div>
+        </div>
+
+        <div class="project-row reveal">
+            <div class="proj-num">03</div>
+            <div>
+                <h3 class="proj-title">Prism CLI</h3>
+                <p class="proj-desc">Developer productivity tool for managing microservice environments locally. One command spins up your entire stack with service discovery, hot-reload, and distributed tracing baked in. 12k+ GitHub stars.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">TypeScript</span>
+                    <span class="proj-tag">Docker</span>
+                    <span class="proj-tag">OpenTelemetry</span>
+                    <span class="proj-tag">CLI</span>
+                    <span class="proj-tag">OSS</span>
+                </div>
+            </div>
+            <div class="proj-links">
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    GitHub
+                </a>
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Docs
+                </a>
+            </div>
+        </div>
+
+        <div class="project-row reveal">
+            <div class="proj-num">04</div>
+            <div>
+                <h3 class="proj-title">FlowLens</h3>
+                <p class="proj-desc">Analytics pipeline ingesting 500M+ events/day, stored in ClickHouse, surfaced via a visual query builder. Built the full stack — event SDK to dashboard — in 3 months. Now a profitable SaaS.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Python</span>
+                    <span class="proj-tag">ClickHouse</span>
+                    <span class="proj-tag">Kafka</span>
+                    <span class="proj-tag">Next.js</span>
+                    <span class="proj-tag">SaaS</span>
+                </div>
+            </div>
+            <div class="proj-links">
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Case Study
+                </a>
+                <a href="#" class="proj-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Live
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ── CONTACT ──────────────────────────────────────── -->
+<section id="contact">
+    <div class="contact-grid">
+        <div class="reveal">
+            <div class="section-label">04 — Contact</div>
+            <h2 class="contact-big">Let's build<br><span class="hi">something.</span></h2>
+            <p class="contact-sub">Open to freelance engagements, full-time roles at ambitious teams, and interesting technical conversations. Response time: &lt;24h.</p>
+
+            <div class="contact-lines">
+                <a href="mailto:sadaf@sadafshafique.dev" class="c-line">
+                    <div class="c-line-left">
+                        <div class="c-line-key">Email</div>
+                        <div class="c-line-val">sadaf@sadafshafique.dev</div>
+                    </div>
+                    <span class="c-arrow">→</span>
+                </a>
+                <a href="#" class="c-line">
+                    <div class="c-line-left">
+                        <div class="c-line-key">GitHub</div>
+                        <div class="c-line-val">@sadafshafique</div>
+                    </div>
+                    <span class="c-arrow">→</span>
+                </a>
+                <a href="#" class="c-line">
+                    <div class="c-line-left">
+                        <div class="c-line-key">LinkedIn</div>
+                        <div class="c-line-val">Sadaf Shafique</div>
+                    </div>
+                    <span class="c-arrow">→</span>
+                </a>
+                <a href="#" class="c-line">
+                    <div class="c-line-left">
+                        <div class="c-line-key">Twitter / X</div>
+                        <div class="c-line-val">@sadafshafique</div>
+                    </div>
+                    <span class="c-arrow">→</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="reveal">
+            <div class="form-field">
+                <label class="form-lbl" for="name">Name</label>
+                <input class="form-ctrl" type="text" id="name" placeholder="Your name">
+            </div>
+            <div class="form-field">
+                <label class="form-lbl" for="email">Email</label>
+                <input class="form-ctrl" type="email" id="email" placeholder="your@email.com">
+            </div>
+            <div class="form-field">
+                <label class="form-lbl" for="msg">Message</label>
+                <textarea class="form-ctrl" id="msg" placeholder="Tell me about your project..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;gap:10px;">
+                Send Message
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────── -->
+<footer>
+    <span class="footer-note">© 2026 Sadaf Shafique — Designed & built with intentionality.</span>
+    <a href="#hero" class="footer-top">
+        Back to top
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </a>
+</footer>
+
+<script>
+    // ── Custom cursor ──────────────────────────────────
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('cur-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cur.style.left = mx + 'px';
+        cur.style.top  = my + 'px';
+    });
+
+    (function tick() {
+        rx += (mx - rx) * 0.13;
+        ry += (my - ry) * 0.13;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(tick);
+    })();
+
+    document.querySelectorAll('a, button, .project-row, .stat-item, .skill-list li, .c-line')
+        .forEach(el => {
+            el.addEventListener('mouseenter', () => ring.classList.add('expanded'));
+            el.addEventListener('mouseleave', () => ring.classList.remove('expanded'));
+        });
+
+    // ── Navbar scroll ──────────────────────────────────
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    // ── Scroll reveal ──────────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+        el.style.transitionDelay = (i % 4 * 0.08) + 's';
+        observer.observe(el);
+    });
+
+    // ── Project rows stagger ───────────────────────────
+    document.querySelectorAll('.project-row.reveal').forEach((el, i) => {
+        el.style.transitionDelay = (i * 0.1) + 's';
+    });
+</script>
+</body>
+</html>
